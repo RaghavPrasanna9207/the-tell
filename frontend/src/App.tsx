@@ -6,6 +6,10 @@ import "./App.css";
 // to configure. Local `npm run dev` and the compose frontend both set this to
 // an absolute URL because the API is on a different port there.
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
+// "gradio" on the Hugging Face ZeroGPU Space (deploy/zerogpu/): there the
+// analysis goes through Gradio's queue, which ZeroGPU needs to give each
+// visitor GPU time. Anywhere else, the plain POST /analyze below.
+const API_MODE = import.meta.env.VITE_API_MODE ?? "rest";
 const TRUSTED_CONTACT_KEY = "the_tell_trusted_contact";
 
 interface TechniqueCard {
@@ -35,6 +39,33 @@ function highlightSpan(text: string, span: string) {
   );
 }
 
+async function analyzeViaRest(text: string): Promise<AnalyzeResponse> {
+  const res = await fetch(`${API_BASE}/analyze`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail ?? `Request failed (${res.status})`);
+  }
+  return res.json();
+}
+
+async function analyzeViaGradio(text: string): Promise<AnalyzeResponse> {
+  // Loaded only in this mode, so the default build doesn't carry the client.
+  const { Client } = await import("@gradio/client");
+  const client = await Client.connect(window.location.origin);
+  try {
+    const result = await client.predict("/analyze", { text });
+    return (result.data as AnalyzeResponse[])[0];
+  } catch (err) {
+    // gr.Error messages from the Space arrive on `message`.
+    const message = (err as { message?: string })?.message;
+    throw new Error(message || "The analysis failed. Try again in a minute.");
+  }
+}
+
 export default function App() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
@@ -58,16 +89,7 @@ export default function App() {
     setError(null);
     setResult(null);
     try {
-      const res = await fetch(`${API_BASE}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.detail ?? `Request failed (${res.status})`);
-      }
-      setResult(await res.json());
+      setResult(API_MODE === "gradio" ? await analyzeViaGradio(text) : await analyzeViaRest(text));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

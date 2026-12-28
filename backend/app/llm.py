@@ -11,7 +11,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import TypeVar
+from typing import Callable, TypeVar
 
 import ollama
 from pydantic import BaseModel, ValidationError
@@ -50,6 +50,22 @@ class GenerationResult:
     documented on `_clamp_range_violations`. Empty on every normal call."""
 
 
+LocalGenerator = Callable[[list[dict], dict], str]
+"""(chat messages, JSON schema) -> generated JSON text. The in-process
+teacher for TEACHER_PROVIDER=transformers. It must constrain decoding to the
+schema itself, the same guarantee Ollama's `format` gives, so malformed output
+stays impossible on every path."""
+
+_local_generator: LocalGenerator | None = None
+
+
+def register_local_generator(fn: LocalGenerator | None) -> None:
+    """Install the in-process teacher. Called once by the deployment that owns
+    the GPU (deploy/zerogpu/app.py), so app/ never imports torch for it."""
+    global _local_generator
+    _local_generator = fn
+
+
 def _client() -> ollama.Client:
     # Host from config, not the library default: under Docker Compose the
     # server is at http://ollama:11434, not localhost.
@@ -64,7 +80,7 @@ def check_available(model: str = TEACHER_MODEL) -> None:
         tags = client.list()
     except Exception as exc:  # connection refused, etc.
         raise OllamaUnavailableError(
-            "Ollama server is not reachable at http://localhost:11434. "
+            f"Ollama server is not reachable at {config.OLLAMA_HOST}. "
             "Start it with `ollama serve` (see README setup)."
         ) from exc
 
@@ -126,14 +142,19 @@ def generate_structured(
     messages.append({"role": "user", "content": prompt})
 
     start = time.monotonic()
-    check_available(model)
-    response = _client().chat(
-        model=model,
-        messages=messages,
-        format=schema.model_json_schema(),
-        options={"temperature": 0.1},
-    )
-    content = response["message"]["content"]
+    if config.TEACHER_PROVIDER == "transformers":
+        if _local_generator is None:
+            raise LLMUnavailableError("The in-process teacher is not loaded. Check the Space logs.")
+        content = _local_generator(messages, schema.model_json_schema())
+    else:
+        check_available(model)
+        response = _client().chat(
+            model=model,
+            messages=messages,
+            format=schema.model_json_schema(),
+            options={"temperature": 0.1},
+        )
+        content = response["message"]["content"]
     elapsed = time.monotonic() - start
 
     clamped_fields: list[str] = []

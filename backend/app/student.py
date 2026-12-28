@@ -76,7 +76,10 @@ def _load() -> None:
     _tokenizer = AutoTokenizer.from_pretrained(source)
     model = AutoModelForSequenceClassification.from_pretrained(source)
     model.eval()
-    model.to("cuda" if torch.cuda.is_available() else "cpu")
+    device = config.STUDENT_DEVICE
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(device)
     _model = model
 
 

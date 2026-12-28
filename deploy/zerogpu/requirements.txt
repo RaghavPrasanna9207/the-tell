@@ -1,0 +1,10 @@
+# Installed on the Space on top of the Gradio SDK (README.md pins sdk_version).
+# Don't add `spaces` or `gradio`: the platform pins its own versions.
+torch==2.9.1
+transformers>=5,<6
+lm-format-enforcer==0.11.3
+fastapi>=0.115
+pydantic>=2.9
+pyyaml>=6.0
+# app/llm.py imports the Ollama client at module level; it is never called here.
+ollama>=0.4

@@ -1,5 +1,10 @@
 # Deploying to Hugging Face Spaces
 
+> **Superseded.** Creating a Docker Space now needs a paid Hugging Face plan.
+> The public deployment is the free ZeroGPU Space in `deploy/zerogpu/`, which
+> also solves the missing-teacher problem below. This page is kept for the
+> record.
+
 > **Unresolved: there is no teacher on the Space.** The student gate runs on
 > the Space's CPU, but the 7B teacher needs a GPU and Ollama isn't in the image.
 > Any message that clears the gate gets a 503. Decide that before deploying.

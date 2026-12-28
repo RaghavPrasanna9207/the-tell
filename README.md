@@ -33,8 +33,9 @@ codebase holds to.
 >    hardware, which makes any single number unpublishable. See the latency
 >    section below.
 >
-> A public deployment is in progress. `deploy/` has the setup and the Docker
-> path is documented under Setup, but neither has been run end to end yet.
+> A public deployment is in progress on a free Hugging Face ZeroGPU Space,
+> running the full cascade (student gate plus Qwen2.5-7B teacher). See
+> `deploy/zerogpu/README.md` for what it does and what differs from local.
 
 ## What to look at
 
