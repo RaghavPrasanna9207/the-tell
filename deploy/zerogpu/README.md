@@ -25,8 +25,9 @@ account needs a verified email and must be at least 30 days old).
   `POST /analyze`. ZeroGPU meters GPU time per visitor through that queue.
 - **Visitor GPU quota.** ZeroGPU gives each visitor a daily GPU allowance
   (2 minutes signed out, 5 signed in to a free HF account, per the HF docs).
-  Each flagged message reserves up to 60 seconds, so a signed-out visitor
-  gets a few scam analyses a day. Clean messages are resolved by the gate on
+  Hugging Face reserves 90 seconds for each flagged message (1.5 times the 60
+  set in `space_app.py`), so a signed-out visitor gets very few scam analyses
+  a day. Clean messages are resolved by the gate on
   CPU and cost no quota.
 - **Sleep.** Free Spaces sleep when unused. Waking one reloads the 15GB
   teacher, which takes a few minutes. Open the Space yourself before sending
@@ -71,10 +72,14 @@ account needs a verified email and must be at least 30 days old).
 4. Time the first request after the Space wakes, and one warm request, and
    put both numbers in the root README.
 
-## What was tested before the first deploy
+## What has been tested on the live Space
 
-In a sandbox without a GPU or Hub access, the assembled Space ran with tiny
-stand-in models: the UI and assets served, the official `@gradio/client`
-reached `analyze` through the queue, the gate ran, the teacher stage ran under
-constrained decoding, the verbatim-span check dropped a bad span, and error
-messages reached the client. The real 7B on ZeroGPU had not been run yet.
+On 2026-12-29 the real 7B ran on ZeroGPU. A benign message resolved at the
+gate. A two-sentence CBI scam returned 2 cards and a longer digital-arrest
+message returned 5, all with verbatim spans and inside the time limit. The page
+also worked for a signed-out visitor.
+
+The first deploy failed on every flagged message with "No CUDA GPUs are
+available". The comment above `torch.cuda.is_current_stream_capturing` in
+`space_app.py` explains the cause. Test a benign message before a scam one after
+any Transformers or torch upgrade, because that order triggers it.
