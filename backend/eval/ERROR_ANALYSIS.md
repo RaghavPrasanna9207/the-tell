@@ -262,17 +262,16 @@ ceiling and doesn't hold a boost clock for one-message-at-a-time inference,
 which is how a live product calls it. The table above and all latency claims
 below use the corrected range.
 
-The student is a good deal with a cost attached. Distillation buys a 28-76x
-latency reduction (65-175ms vs the teacher's 4966ms; an earlier measurement
-implied an erroneous 355x) and a ~8x smaller footprint (150M vs ~7B params)
-for a modest 0.03 macro-F1 cost versus the teacher, and the student still
-clearly beats the TF-IDF baseline. That headline is more accurate than
-"student ties or beats the teacher," and the stricter methodology confirmed it
-instead of revealing it as false: the teacher's own in-sample-to-held-out drop
-(0.53 to 0.51) was smaller than the student's (0.56 to 0.48). The student's
-original number benefited more from in-sample overfitting on its low-support
-techniques (see the `channel_switch` and `payment_irreversibility` sections
-below, both revised with the held-out numbers).
+The student is a good deal with a cost attached. Distillation buys a model ~8x
+smaller on disk (574MB vs ~4.5GB) for a modest 0.03 macro-F1 cost versus the
+teacher, and the student still clearly beats the TF-IDF baseline. That headline
+is more accurate than "student ties or beats the teacher," and the stricter
+methodology confirmed it instead of revealing it as false: the teacher's own
+in-sample-to-held-out drop (0.53 to 0.51) was smaller than the student's (0.56
+to 0.48). The student's original number benefited more from in-sample
+overfitting on its low-support techniques (see the `channel_switch` and
+`payment_irreversibility` sections below, both revised with the held-out
+numbers).
 
 The plan's stated risk was "the student may lose badly to the teacher on rare
 techniques with few positives." That risk is now visible: the student's
@@ -423,21 +422,20 @@ the reader).
 > **Superseded in two places by the 2026-09-09 re-runs at the top of this
 > file.** The teacher's held-out macro-F1 is 0.56, up from the 0.51 quoted
 > below, so the student trails by 0.08 instead of 0.03. Every latency figure
-> and speed multiple below should be read as unsupported: the same measurement
-> spans a 9.5x range across runs on this hardware. The support-driven split
-> described below still holds. The claims below are left as they were, without
-> updates, because the point of this file is the record of what was believed
-> when.
+> below should be read as unsupported: the same measurement spans a 9.5x range
+> across runs on this hardware. The speed multiple once quoted below has been
+> removed for that reason. The support-driven split described below still
+> holds. The other claims below are left as they were, because the point of
+> this file is the record of what was believed when.
 
 - The distillation thesis holds up under a clean, leakage-free, held-out eval,
   as a latency/size trade with an accuracy cost. The 574MB / ~65-175ms student
   trails the 4.5GB / 4966ms teacher by 0.03 macro-F1 (0.48 vs 0.51) once
   thresholds are calibrated properly, reversing the earlier in-sample result
   that had the student ahead. That is a different story from before, and still
-  a strong resume artifact: 28-76x faster (see the latency correction above;
-  an earlier "355x" figure was a measurement artifact) and ~8x smaller for a
-  small accuracy cost. That cost has a clean support-driven split rather than a
-  uniform quality gap across the taxonomy. On the 4 highest-support techniques
+  a strong resume artifact: ~8x smaller on disk for a small accuracy cost. That
+  cost has a clean support-driven split rather than a uniform quality gap
+  across the taxonomy. On the 4 highest-support techniques
   (`manufactured_urgency`=36, `false_authority`=33, `reciprocity_hook`=28,
   `fear_of_consequence`=24) the student clearly beats the teacher (e.g.
   `fear_of_consequence` 0.88 vs 0.55). On the 7 lower-support techniques
