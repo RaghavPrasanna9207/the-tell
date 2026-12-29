@@ -84,23 +84,25 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/analyze", response_model=AnalyzeResponse)
-def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
-    start = time.monotonic()
+def gate_says_clean(text: str) -> bool:
+    """True when the student gate is on and nothing in `text` clears it, so
+    the teacher is never called. False when there is no student (fresh clone):
+    then every message goes to the teacher."""
+    return student_available() and not should_investigate(text)
 
-    if student_available() and not should_investigate(req.text):
-        logger.info("gate: clean, teacher skipped (%.0fms)", (time.monotonic() - start) * 1000)
+
+def teacher_stage(text: str, start: float | None = None) -> AnalyzeResponse:
+    """Layer 1 (teacher classify) + Layer 2 (explain) for a message the gate
+    let through. Raises LLMUnavailableError if the teacher isn't usable.
+    Split out of /analyze so the ZeroGPU Space can run exactly this inside one
+    GPU allocation; see deploy/zerogpu/space_app.py."""
+    start = time.monotonic() if start is None else start
+    classify_result = classify(text)
+    if classify_result.analysis.is_clean:
+        logger.info("gate: investigated, teacher found nothing (%.0fms)", (time.monotonic() - start) * 1000)
         return AnalyzeResponse(is_clean=True, cards=[])
 
-    try:
-        classify_result = classify(req.text)
-        if classify_result.analysis.is_clean:
-            logger.info("gate: investigated, teacher found nothing (%.0fms)", (time.monotonic() - start) * 1000)
-            return AnalyzeResponse(is_clean=True, cards=[])
-
-        explanations = explain_all(classify_result.analysis.detections)
-    except LLMUnavailableError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    explanations = explain_all(classify_result.analysis.detections)
 
     cards = [
         TechniqueCard(
@@ -116,6 +118,20 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     ]
     logger.info("gate: investigated, flagged (%.0fms)", (time.monotonic() - start) * 1000)
     return AnalyzeResponse(is_clean=False, cards=cards)
+
+
+@app.post("/analyze", response_model=AnalyzeResponse)
+def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
+    start = time.monotonic()
+
+    if gate_says_clean(req.text):
+        logger.info("gate: clean, teacher skipped (%.0fms)", (time.monotonic() - start) * 1000)
+        return AnalyzeResponse(is_clean=True, cards=[])
+
+    try:
+        return teacher_stage(req.text, start)
+    except LLMUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 # Serve the built frontend from the same origin as the API, when one is

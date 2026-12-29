@@ -71,7 +71,7 @@ not reported here.
 |---|---|---|---|
 | TF-IDF + LR baseline | 0.41 | negligible | negligible |
 | Teacher (Qwen2.5-7B) | see repo | slow | ~4.5GB |
-| **This model** | **~0.48** | ~100-300ms | 574MB / 150M params |
+| **This model** | **~0.48** | not reported | 574MB / 150M params |
 
 Read as a latency/size trade, not a free accuracy win. On the four
 highest-support techniques the student beats the teacher; the teacher's edge is

@@ -42,6 +42,15 @@ def _env_float(name: str, default: float) -> float:
 OLLAMA_HOST = _env("OLLAMA_HOST", "http://localhost:11434")
 TEACHER_MODEL = _env("TEACHER_MODEL", "qwen2.5:7b-instruct-q4_K_M")
 
+TEACHER_PROVIDER = _env("TEACHER_PROVIDER", "ollama").lower()
+"""Where the teacher runs. "ollama" (the default, and the setup every result
+in the README was measured on) or "transformers", meaning the same Qwen2.5-7B
+loaded in-process with Hugging Face Transformers. The ZeroGPU Space uses
+"transformers" because ZeroGPU only hands a GPU to PyTorch code running inside
+the Space's own process, so Ollama can't use it. See deploy/zerogpu/."""
+if TEACHER_PROVIDER not in ("ollama", "transformers"):
+    raise ValueError(f"TEACHER_PROVIDER must be 'ollama' or 'transformers', got {TEACHER_PROVIDER!r}")
+
 # --- student gate ----------------------------------------------------------
 STUDENT_MODEL_DIR = Path(_env("STUDENT_MODEL_DIR", str(_BACKEND_DIR / "models" / "student")))
 STUDENT_HF_REPO = _env("STUDENT_HF_REPO", "")
@@ -51,6 +60,11 @@ remote fallback", which keeps a fresh clone's behavior unchanged: no student
 means no gate, and every message goes straight to the teacher."""
 
 GATE_THRESHOLD = _env_float("GATE_THRESHOLD", 0.05)
+
+STUDENT_DEVICE = _env("STUDENT_DEVICE", "auto").lower()
+""""auto" (CUDA if available, else CPU), "cpu" or "cuda". The ZeroGPU Space
+pins "cpu": there the GPU exists only inside @spaces.GPU calls, and the gate
+is meant to run without waking it."""
 
 # --- api -------------------------------------------------------------------
 CORS_ORIGINS = [o.strip() for o in _env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
