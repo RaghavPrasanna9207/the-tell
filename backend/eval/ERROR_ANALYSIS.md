@@ -107,8 +107,8 @@ systematic measurement problem rather than noise.
 All latency point estimates have therefore been removed from the README's
 results table. Publishing the flattering end of a 9.5x range is the error this
 file already documents once. What survives, and doesn't depend on wall-clock
-time: the student is ~30x smaller in parameters, and the gate eliminates 71% of
-teacher calls.
+time: about 47x fewer parameters and 8x smaller on disk for the student, and a
+gate that eliminates 71% of teacher calls.
 
 A latency claim would need fixed clocks (`nvidia-smi -lgc`), a warmed resident
 model, and several interleaved runs. That work should happen before any latency

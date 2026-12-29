@@ -323,9 +323,9 @@ idle GPU.
 So the results table has no latency point estimate. A laptop-GPU number that
 moves by 9.5x between runs is not a measurement, and publishing the flattering
 end of that range would repeat the mistake this section already documents.
-What survives is what doesn't depend on wall-clock time: the student is ~30x
-smaller (150M vs 7B params, 574MB vs 4.5GB), and the gate removes 71% of
-teacher calls entirely.
+What survives is what doesn't depend on wall-clock time: about 47x fewer
+parameters and 8x smaller on disk for the student (150M vs 7B params, 574MB vs
+4.5GB), and a gate that removes 71% of teacher calls entirely.
 
 #### Accuracy reproduces
 
@@ -363,8 +363,9 @@ Re-running the eval corrected two claims in an earlier version of this
 section. `manufactured_urgency` is a tie within noise (0.59 vs 0.60) instead of
 a student win, so the student wins 3 of the top 4 rather than all 4. And this
 hardware can't support the "large, real latency win" the section used to
-assert (see the latency section). The defensible version of the trade: ~30x
-smaller and 71% of teacher calls eliminated, for 0.08 macro-F1.
+assert (see the latency section). The defensible version of the trade: about
+47x fewer parameters and 8x smaller on disk, with 71% of teacher calls
+eliminated, for 0.08 macro-F1.
 
 `ERROR_ANALYSIS.md` has the full per-technique breakdown.
 
