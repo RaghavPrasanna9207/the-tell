@@ -67,7 +67,8 @@ Negative results, wide confidence intervals, small N, validator failure rates,
 and student-vs-teacher gaps get reported as they are. Several numbers in this
 repo got worse under scrutiny and were republished worse. In-sample thresholds
 became held-out ones and reversed a ranking. A 355x latency claim turned out to
-be a GPU-clock artifact and became 28-76x. A human-study hypothesis was
+be a GPU-clock artifact and became 28-76x, which was withdrawn too when repeat
+runs of the same measurement spanned 9.5x. A human-study hypothesis was
 withdrawn as unmeasurable after its instrument turned out to be broken. The
 standard is to never round up, and never keep a good number whose basis has
 failed.
