@@ -13,6 +13,14 @@ A 150M-parameter distilled classifier gates a much larger teacher model. Roughly
 71% of messages are resolved by the small model alone and never reach the
 expensive one. The teacher is a local Ollama model, configured in `app/config.py`.
 
+Try it live: https://huggingface.co/spaces/RaghavPrasanna9207/the-tell
+
+The live version runs the full cascade on a free Hugging Face ZeroGPU Space. It
+sleeps when unused, so the first visit can take a few minutes to load, and the
+free GPU quota allows signed-out visitors only a few scam analyses a day. The
+results below were measured on the local Ollama setup. `deploy/zerogpu/README.md`
+lists what differs.
+
 ![Demo: pasting a digital-arrest scam message and getting back named-technique explanation cards](docs/demo.gif)
 
 Complete: taxonomy, both layers, gold labeling, distillation, three-way eval,
@@ -32,10 +40,6 @@ codebase holds to.
 >    table: the same measurement spans a 9.5x range across runs on this
 >    hardware, which makes any single number unpublishable. See the latency
 >    section below.
->
-> A public deployment is in progress on a free Hugging Face ZeroGPU Space,
-> running the full cascade (student gate plus Qwen2.5-7B teacher). See
-> `deploy/zerogpu/README.md` for what it does and what differs from local.
 
 ## What to look at
 
