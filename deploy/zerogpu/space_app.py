@@ -37,6 +37,13 @@ from app.llm import LLMUnavailableError  # noqa: E402
 from app.main import AnalyzeRequest, gate_says_clean, teacher_stage  # noqa: E402
 from constrained import OutputCutOff, build_tokenizer_data, generate_json  # noqa: E402
 
+# Transformers asks this on every forward pass. The native call makes torch count
+# GPUs, and here in the main process it finds none and caches 0. ZeroGPU forks its
+# GPU worker from this process, so after one gate prediction every teacher call
+# failed with "No CUDA GPUs are available". CUDA graph capture is never used here,
+# so False is always the right answer.
+torch.cuda.is_current_stream_capturing = lambda: False
+
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("the-tell")
 

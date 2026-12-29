@@ -95,7 +95,7 @@ def teacher_stage(text: str, start: float | None = None) -> AnalyzeResponse:
     """Layer 1 (teacher classify) + Layer 2 (explain) for a message the gate
     let through. Raises LLMUnavailableError if the teacher isn't usable.
     Split out of /analyze so the ZeroGPU Space can run exactly this inside one
-    GPU allocation; see deploy/zerogpu/app.py."""
+    GPU allocation; see deploy/zerogpu/space_app.py."""
     start = time.monotonic() if start is None else start
     classify_result = classify(text)
     if classify_result.analysis.is_clean:

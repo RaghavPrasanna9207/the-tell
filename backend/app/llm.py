@@ -61,7 +61,7 @@ _local_generator: LocalGenerator | None = None
 
 def register_local_generator(fn: LocalGenerator | None) -> None:
     """Install the in-process teacher. Called once by the deployment that owns
-    the GPU (deploy/zerogpu/app.py), so app/ never imports torch for it."""
+    the GPU (deploy/zerogpu/space_app.py), so app/ never imports torch for it."""
     global _local_generator
     _local_generator = fn
 
